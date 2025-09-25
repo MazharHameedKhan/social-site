@@ -1,0 +1,10 @@
+<!-- core/templates/registration/logged_out.html -->
+{% extends 'core/base.html' %}
+{% block content %}
+    <div class="container mt-5">
+        <h2>Logged Out</h2>
+        <p>You have been successfully logged out.</p>
+        <a href="{% url 'login' %}" class="btn btn-primary">Log In Again</a>
+        <a href="{% url 'register' %}" class="btn btn-secondary">Register</a>
+    </div>
+{% endblock %}

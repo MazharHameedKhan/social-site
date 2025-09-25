@@ -1,0 +1,13 @@
+<!-- core/templates/core/delete_confirm.html -->
+{% extends 'core/base.html' %}
+{% block content %}
+    <div class="container mt-5">
+        <h2>Delete Post?</h2>
+        <p>Are you sure you want to delete "{{ object.content|truncatewords:10 }}"?</p>
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">Yes, Delete</button>
+            <a href="{% url 'home' %}" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+{% endblock %}

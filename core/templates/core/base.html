@@ -1,0 +1,82 @@
+<!-- core/templates/core/base.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ConnectMe</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-light fixed-top">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="{% url 'home' %}">
+                <div style="width: 40px; height: 40px; background-color: #1877f2; border-radius: 50%; display: flex; justify-content: center; align-items: center; margin-right: 10px;">
+                    <i class="fas fa-globe" style="color: white; font-size: 20px;"></i>
+                </div>
+                <span style="font-weight: 700; letter-spacing: -0.5px;">ConnectMe</span>
+            </a>
+            <ul class="navbar-nav ms-auto">
+                {% if user.is_authenticated %}
+                <li class="nav-item dropdown">
+                    <a class="nav-link" href="#" id="profileDropdown" data-bs-toggle="dropdown">
+                        <div class="d-flex align-items-center">
+                            <div class="profile-pic me-2">
+                                <img src="{% if user.profile.profile_pic %}{{ user.profile.profile_pic.url }}{% else %}{% static 'images/default.jpg' %}{% endif %}" alt="Profile">
+                            </div>
+                            <span>{{ user.username }}</span>
+                        </div>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="{% url 'profile' %}"><i class="fas fa-user-circle me-2"></i> View Profile</a></li>
+                        <li>
+                            <form method="post" action="{% url 'logout' %}">
+                                {% csrf_token %}
+                                <button type="submit" class="dropdown-item"><i class="fas fa-sign-out-alt me-2"></i> Log Out</button>
+                            </form>
+                        </li>
+                    </ul>
+                </li>
+                {% else %}
+                <li><a class="nav-link" href="{% url 'login' %}">Login</a></li>
+                <li><a class="nav-link" href="{% url 'register' %}">Register</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </nav>
+    <div class="container main-container">
+        <div class="content">
+            {% block content %}
+            {% endblock %}
+        </div>
+        {% if user.is_authenticated %}
+        <div class="right-sidebar">
+            <div class="friend-request">
+                <div class="section-header">Friend Requests</div>
+                {% for req in pending_requests %}
+                <div class="friend-item">
+                    <div class="profile-pic">
+                        <img src="{% if req.from_user.profile.profile_pic %}{{ req.from_user.profile.profile_pic.url }}{% else %}{% static 'images/default.jpg' %}{% endif %}" alt="{{ req.from_user.username }}">
+                    </div>
+                    <div class="friend-info">
+                        <div class="friend-name">{{ req.from_user.username }}</div>
+                        <div class="friend-actions">
+                            <a href="{% url 'accept_friend_request' req.id %}" class="btn-confirm">Confirm</a>
+                            <a href="{% url 'decline_friend_request' req.id %}" class="btn-delete">Delete</a>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <p>No pending friend requests.</p>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'js/scripts.js' %}"></script>
+</body>
+</html>

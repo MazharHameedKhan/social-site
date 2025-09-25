@@ -1,0 +1,71 @@
+<!-- core/templates/core/home.html -->
+{% extends 'core/base.html' %}
+{% load static %}
+{% block content %}
+    {% if user.is_authenticated %}
+    <div class="create-post">
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="create-post-input">
+                <div class="profile-pic">
+                    <img src="{% if user.profile.profile_pic %}{{ user.profile.profile_pic.url }}{% else %}{% static 'images/default.jpg' %}{% endif %}" alt="Profile">
+                </div>
+                {{ post_form.content }}
+            </div>
+            {{ post_form.image }}
+            <button type="submit" name="post_submit">Post</button>
+        </form>
+    </div>
+    {% else %}
+    <div class="container mt-5">
+        <h2>Welcome to ConnectMe</h2>
+        <p>Please <a href="{% url 'login' %}">log in</a> or <a href="{% url 'register' %}">register</a> to continue.</p>
+    </div>
+    {% endif %}
+    {% for post in posts %}
+    <div class="post">
+        <div class="post-header">
+            <div class="profile-pic">
+                <img src="{% if post.author.profile.profile_pic %}{{ post.author.profile.profile_pic.url }}{% else %}{% static 'images/default.jpg' %}{% endif %}" alt="{{ post.author.username }}">
+            </div>
+            <div class="post-info">
+                <div class="post-author"><a href="{% url 'profile' post.author.username %}">{{ post.author.username }}</a></div>
+                <div class="post-time">{{ post.created_at }}</div>
+            </div>
+            {% if post.author == user %}
+            <a href="{% url 'update_post' post.id %}">Edit</a>
+            <a href="{% url 'delete_post' post.id %}">Delete</a>
+            {% endif %}
+        </div>
+        <div class="post-content">
+            <p>{{ post.content }}</p>
+            {% if post.image %}
+            <img src="{{ post.image.url }}" alt="Post Image">
+            {% endif %}
+        </div>
+        <div class="post-stats">
+            <div>Likes: {{ post.likes.count }}</div>
+            <div>Comments: {{ post.comments.count }}</div>
+        </div>
+        {% if user.is_authenticated %}
+        <div class="post-actions">
+            <a href="{% url 'like_post' post.id %}">
+                {% if user in post.likes.all %}Unlike{% else %}Like{% endif %}
+            </a>
+            <form method="post" action="{% url 'comment_post' post.id %}">
+                {% csrf_token %}
+                {{ comment_form.content }}
+                <button type="submit">Comment</button>
+            </form>
+        </div>
+        {% endif %}
+        {% for comment in post.comments.all %}
+        <div class="comment">
+            <strong>{{ comment.author.username }}:</strong> {{ comment.content }}
+        </div>
+        {% endfor %}
+    </div>
+    {% empty %}
+    <p>No posts available.</p>
+    {% endfor %}
+{% endblock %}

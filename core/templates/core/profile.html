@@ -1,0 +1,80 @@
+<!-- core/templates/core/profile.html -->
+{% extends 'core/base.html' %}
+{% load static %}
+{% block content %}
+    <div class="profile">
+        <h1>{{ profile.user.username }}'s Profile</h1>
+        <p>Bio: {{ profile.bio|default:'No bio provided' }}</p>
+        <img src="{% if profile.profile_pic %}{{ profile.profile_pic.url }}{% else %}{% static 'images/default.jpg' %}{% endif %}" alt="Profile Pic" style="max-width: 200px;">
+        {% if profile.user == user %}
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ form.as_p }}
+            {% if form.errors %}
+            <div class="alert alert-danger">
+                {{ form.errors }}
+            </div>
+            {% endif %}
+            <button type="submit" class="btn btn-primary">Update Profile</button>
+        </form>
+        {% else %}
+        <!-- Friend request logic -->
+        {% if is_friend_request_sent %}
+        <p>Friend Request Sent</p>
+        {% elif is_friend_request_received %}
+        <a href="{% url 'accept_friend_request' received_request_id %}">Accept</a>
+        <a href="{% url 'decline_friend_request' received_request_id %}">Decline</a>
+        {% elif is_friend %}
+        <a href="{% url 'unfriend' profile.user.id %}">Unfriend</a>
+        {% else %}
+        <a href="{% url 'send_friend_request' profile.user.id %}">Send Friend Request</a>
+        {% endif %}
+        {% endif %}
+    </div>
+    {% for post in posts %}
+    <div class="post">
+        <div class="post-header">
+            <div class="profile-pic">
+                <img src="{% if post.author.profile.profile_pic %}{{ post.author.profile.profile_pic.url }}{% else %}{% static 'images/default.jpg' %}{% endif %}" alt="{{ post.author.username }}">
+            </div>
+            <div class="post-info">
+                <div class="post-author"><a href="{% url 'profile' post.author.username %}">{{ post.author.username }}</a></div>
+                <div class="post-time">{{ post.created_at }}</div>
+            </div>
+            {% if post.author == user %}
+            <a href="{% url 'update_post' post.id %}">Edit</a>
+            <a href="{% url 'delete_post' post.id %}">Delete</a>
+            {% endif %}
+        </div>
+        <div class="post-content">
+            <p>{{ post.content }}</p>
+            {% if post.image %}
+            <img src="{{ post.image.url }}" alt="Post Image">
+            {% endif %}
+        </div>
+        <div class="post-stats">
+            <div>Likes: {{ post.likes.count }}</div>
+            <div>Comments: {{ post.comments.count }}</div>
+        </div>
+        {% if user.is_authenticated %}
+        <div class="post-actions">
+            <a href="{% url 'like_post' post.id %}">
+                {% if user in post.likes.all %}Unlike{% else %}Like{% endif %}
+            </a>
+            <form method="post" action="{% url 'comment_post' post.id %}">
+                {% csrf_token %}
+                {{ comment_form.content }}
+                <button type="submit">Comment</button>
+            </form>
+        </div>
+        {% endif %}
+        {% for comment in post.comments.all %}
+        <div class="comment">
+            <strong>{{ comment.author.username }}:</strong> {{ comment.content }}
+        </div>
+        {% endfor %}
+    </div>
+    {% empty %}
+    <p>No posts available.</p>
+    {% endfor %}
+{% endblock %}
